@@ -1706,6 +1706,7 @@ dependencies = [
  "criterion",
  "glam",
  "image",
+ "naga",
  "pollster",
  "rayon",
  "wgpu",

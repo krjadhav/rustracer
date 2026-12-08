@@ -336,6 +336,20 @@ impl Camera {
         )
     }
 
+    /// Camera basis and frustum data packed for GPU upload: six vec4s
+    /// (origin+lens_radius, lower_left, horizontal, vertical, u, v).
+    pub fn pack(&self) -> [[f32; 4]; 6] {
+        let v4 = |v: Vec3, w: f32| [v.x, v.y, v.z, w];
+        [
+            v4(self.origin, self.lens_radius),
+            v4(self.lower_left, 0.0),
+            v4(self.horizontal, 0.0),
+            v4(self.vertical, 0.0),
+            v4(self.u, 0.0),
+            v4(self.v, 0.0),
+        ]
+    }
+
     #[inline(always)]
     pub fn ray(&self, s: f32, t: f32, rng: &mut Rng) -> Ray {
         let rd = self.lens_radius * rng.in_unit_disk();

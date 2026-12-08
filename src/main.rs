@@ -105,7 +105,7 @@ fn main() -> ExitCode {
     let result: Result<RenderOutput, String> = match args.backend {
         Backend::Scalar => Ok(backends::scalar::render(&cfg, &camera)),
         Backend::Simd => Ok(backends::simd::render(&cfg, &camera)),
-        Backend::Gpu => Err("gpu backend not yet implemented".into()),
+        Backend::Gpu => backends::gpu::render(&cfg, &camera),
     };
     let elapsed = start.elapsed();
 
