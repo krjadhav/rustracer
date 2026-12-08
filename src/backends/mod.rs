@@ -1,6 +1,7 @@
 //! Shared render driver types used by every backend.
 
 pub mod scalar;
+pub mod simd;
 
 use crate::scene::Scene;
 

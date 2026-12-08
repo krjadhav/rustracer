@@ -1,3 +1,5 @@
+#![feature(portable_simd)]
+
 mod backends;
 mod scene;
 
@@ -102,7 +104,7 @@ fn main() -> ExitCode {
     let start = Instant::now();
     let result: Result<RenderOutput, String> = match args.backend {
         Backend::Scalar => Ok(backends::scalar::render(&cfg, &camera)),
-        Backend::Simd => Err("simd backend not yet implemented".into()),
+        Backend::Simd => Ok(backends::simd::render(&cfg, &camera)),
         Backend::Gpu => Err("gpu backend not yet implemented".into()),
     };
     let elapsed = start.elapsed();
