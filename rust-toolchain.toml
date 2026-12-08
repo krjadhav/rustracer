@@ -1,0 +1,5 @@
+[toolchain]
+# Nightly is required for `std::simd` (portable_simd), which is not yet
+# stabilized as of Rust 1.94. Pin to the nightly channel.
+channel = "nightly"
+components = ["rustfmt", "clippy"]
