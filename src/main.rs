@@ -2,6 +2,8 @@
 
 mod backends;
 mod scene;
+#[cfg(feature = "spectral")]
+mod spectral;
 
 use backends::{RenderConfig, RenderOutput};
 use clap::{Parser, ValueEnum};
@@ -71,6 +73,27 @@ struct Args {
     /// Print only the Mrays/s number (for scripting).
     #[arg(long)]
     quiet: bool,
+
+    /// Spectral rendering: one wavelength per ray, CIE 1931 reconstruction.
+    /// Requires the `spectral` cargo feature; scalar backend only.
+    #[cfg(feature = "spectral")]
+    #[arg(long)]
+    spectral: bool,
+}
+
+fn dispatch(args: &Args, cfg: &RenderConfig, camera: &Camera) -> Result<RenderOutput, String> {
+    #[cfg(feature = "spectral")]
+    if args.spectral {
+        if args.backend != Backend::Scalar {
+            return Err("--spectral is currently scalar-only".into());
+        }
+        return Ok(spectral::render(cfg, camera));
+    }
+    match args.backend {
+        Backend::Scalar => Ok(backends::scalar::render(cfg, camera)),
+        Backend::Simd => Ok(backends::simd::render(cfg, camera)),
+        Backend::Gpu => backends::gpu::render(cfg, camera),
+    }
 }
 
 fn save_png(pixels: &[[f32; 3]], width: u32, height: u32, path: &str) -> image::ImageResult<()> {
@@ -102,11 +125,7 @@ fn main() -> ExitCode {
     };
 
     let start = Instant::now();
-    let result: Result<RenderOutput, String> = match args.backend {
-        Backend::Scalar => Ok(backends::scalar::render(&cfg, &camera)),
-        Backend::Simd => Ok(backends::simd::render(&cfg, &camera)),
-        Backend::Gpu => backends::gpu::render(&cfg, &camera),
-    };
+    let result: Result<RenderOutput, String> = dispatch(&args, &cfg, &camera);
     let elapsed = start.elapsed();
 
     let out = match result {

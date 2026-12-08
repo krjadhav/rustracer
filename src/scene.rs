@@ -161,18 +161,18 @@ impl Scene {
                 radius: 0.5,
             },
             Sphere {
-                center: Vec3::new(0.0, 0.0, -1.0),
+                center: Vec3::new(0.0, 0.0, -0.5),
                 radius: 0.8,
             },
             Sphere {
-                center: Vec3::new(0.0, 2.5, -1.0),
+                center: Vec3::new(-1.8, 2.2, 0.8),
                 radius: 0.4,
             },
         ];
         let materials = vec![
             Material {
                 kind: MaterialKind::Lambert,
-                albedo: Vec3::new(0.8, 0.8, 0.8),
+                albedo: Vec3::splat(0.4),
                 emissive: Vec3::ZERO,
                 roughness: 0.0,
                 ri: 0.0,
@@ -201,7 +201,7 @@ impl Scene {
             Material {
                 kind: MaterialKind::Lambert,
                 albedo: Vec3::new(0.8, 0.6, 0.2),
-                emissive: Vec3::new(30.0, 25.0, 15.0),
+                emissive: Vec3::new(35.0, 29.0, 18.0),
                 roughness: 0.0,
                 ri: 0.0,
             },
