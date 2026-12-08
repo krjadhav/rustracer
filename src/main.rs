@@ -1,3 +1,139 @@
-fn main() {
-    println!("rustracer: scaffold");
+mod backends;
+mod scene;
+
+use backends::{RenderConfig, RenderOutput};
+use clap::{Parser, ValueEnum};
+use scene::{Camera, Scene};
+use std::process::ExitCode;
+use std::time::Instant;
+
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+enum Backend {
+    Scalar,
+    Simd,
+    Gpu,
+}
+
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq, Default)]
+enum SceneKind {
+    #[default]
+    Reference,
+    #[cfg(feature = "spectral")]
+    Prism,
+}
+
+impl SceneKind {
+    fn build(self) -> Scene {
+        match self {
+            SceneKind::Reference => Scene::reference(),
+            #[cfg(feature = "spectral")]
+            SceneKind::Prism => Scene::prism(),
+        }
+    }
+}
+
+#[derive(Parser)]
+#[command(
+    name = "rustracer",
+    about = "Path tracer with scalar, SIMD and GPU backends"
+)]
+struct Args {
+    /// Rendering backend.
+    #[arg(long, value_enum, default_value = "scalar")]
+    backend: Backend,
+
+    /// Scene to render.
+    #[arg(long, value_enum, default_value = "reference")]
+    scene: SceneKind,
+
+    /// Image width in pixels.
+    #[arg(long, default_value_t = 1280)]
+    width: u32,
+
+    /// Image height in pixels.
+    #[arg(long, default_value_t = 720)]
+    height: u32,
+
+    /// Samples per pixel.
+    #[arg(long, default_value_t = 4)]
+    spp: u32,
+
+    /// Maximum path bounces.
+    #[arg(long, default_value_t = 10)]
+    max_depth: u32,
+
+    /// Output PNG path.
+    #[arg(long, default_value = "out.png")]
+    output: String,
+
+    /// Print only the Mrays/s number (for scripting).
+    #[arg(long)]
+    quiet: bool,
+}
+
+fn save_png(pixels: &[[f32; 3]], width: u32, height: u32, path: &str) -> image::ImageResult<()> {
+    let mut img = image::RgbImage::new(width, height);
+    for (i, p) in pixels.iter().enumerate() {
+        let x = (i as u32) % width;
+        // v = 0 is the bottom of the image; PNG rows start at the top.
+        let y = height - 1 - (i as u32) / width;
+        let gamma = 1.0 / 2.2;
+        let to_u8 = |c: f32| -> u8 {
+            let c = c.max(0.0).powf(gamma);
+            (c.clamp(0.0, 1.0) * 255.0 + 0.5) as u8
+        };
+        img.put_pixel(x, y, image::Rgb([to_u8(p[0]), to_u8(p[1]), to_u8(p[2])]));
+    }
+    img.save(path)
+}
+
+fn main() -> ExitCode {
+    let args = Args::parse();
+    let scene = args.scene.build();
+    let camera = Camera::reference(args.width as f32 / args.height as f32);
+    let cfg = RenderConfig {
+        scene: &scene,
+        width: args.width,
+        height: args.height,
+        spp: args.spp,
+        max_depth: args.max_depth,
+    };
+
+    let start = Instant::now();
+    let result: Result<RenderOutput, String> = match args.backend {
+        Backend::Scalar => Ok(backends::scalar::render(&cfg, &camera)),
+        Backend::Simd => Err("simd backend not yet implemented".into()),
+        Backend::Gpu => Err("gpu backend not yet implemented".into()),
+    };
+    let elapsed = start.elapsed();
+
+    let out = match result {
+        Ok(out) => out,
+        Err(e) => {
+            eprintln!("error: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+
+    if let Err(e) = save_png(&out.pixels, args.width, args.height, &args.output) {
+        eprintln!("error writing {}: {e}", args.output);
+        return ExitCode::FAILURE;
+    }
+
+    let mrays = out.rays as f64 / elapsed.as_secs_f64() / 1.0e6;
+    if args.quiet {
+        println!("{mrays:.2}");
+    } else {
+        println!(
+            "{}x{} @ {} spp, {} rays in {:.2}s -> {:.2} Mrays/s ({})",
+            args.width,
+            args.height,
+            args.spp,
+            out.rays,
+            elapsed.as_secs_f64(),
+            mrays,
+            args.output
+        );
+    }
+    ExitCode::SUCCESS
 }
