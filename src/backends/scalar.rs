@@ -66,11 +66,11 @@ fn trace(
         return sky(r.dir);
     };
     let mat = &scene.materials[rec.id];
-    if depth < max_depth {
-        if let Some((attenuation, scattered)) = scatter(mat, r, &rec, rng) {
-            return mat.emissive
-                + attenuation * trace(scene, &scattered, depth + 1, max_depth, rays, rng);
-        }
+    if depth < max_depth
+        && let Some((attenuation, scattered)) = scatter(mat, r, &rec, rng)
+    {
+        return mat.emissive
+            + attenuation * trace(scene, &scattered, depth + 1, max_depth, rays, rng);
     }
     mat.emissive
 }

@@ -349,7 +349,6 @@ impl Camera {
 }
 
 pub struct Hit {
-    pub t: f32,
     pub pos: Vec3,
     pub normal: Vec3,
     pub id: usize,
@@ -380,7 +379,6 @@ pub fn hit_spheres(r: &Ray, spheres: &[Sphere], t_min: f32, t_max: f32) -> Optio
         best_t = root;
         let pos = r.at(root);
         best = Some(Hit {
-            t: root,
             pos,
             normal: (pos - s.center) / s.radius,
             id,
