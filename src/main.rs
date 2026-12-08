@@ -1,13 +1,8 @@
-#![feature(portable_simd)]
-
-mod backends;
-mod scene;
-#[cfg(feature = "spectral")]
-mod spectral;
-
-use backends::{RenderConfig, RenderOutput};
 use clap::{Parser, ValueEnum};
-use scene::{Camera, Scene};
+use rustracer::backends::{self, RenderConfig, RenderOutput};
+use rustracer::scene::{Camera, Scene};
+#[cfg(feature = "spectral")]
+use rustracer::spectral;
 use std::process::ExitCode;
 use std::time::Instant;
 
