@@ -240,19 +240,19 @@ fn trace(primary: Ray, state: ptr<function, u32>, ray_count: ptr<function, u32>)
             break;
         }
         let mat = materials[rec.id];
-        if (depth < params.dims.w) {
-            var attenuation: vec3f;
-            var scattered: Ray;
-            if (scatter(mat, ray, rec, state, &attenuation, &scattered)) {
-                radiance += throughput * mat.emissive.rgb;
-                throughput *= attenuation;
-                ray = scattered;
-                depth++;
-                continue;
-            }
-        }
         radiance += throughput * mat.emissive.rgb;
-        break;
+        if (depth == params.dims.w) { break; }
+        var attenuation: vec3f;
+        var scattered: Ray;
+        if (!scatter(mat, ray, rec, state, &attenuation, &scattered)) { break; }
+        throughput *= attenuation;
+        depth++;
+        if (depth >= 3u) {
+            let survival = min(1.0, max(throughput.r, max(throughput.g, throughput.b)));
+            if (rand01(state) >= survival) { break; }
+            throughput /= survival;
+        }
+        ray = scattered;
     }
     return radiance;
 }

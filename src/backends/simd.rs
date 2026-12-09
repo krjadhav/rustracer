@@ -2,10 +2,9 @@
 //! time with `std::simd` (portable_simd), multithreaded via rayon.
 //! Scatter logic stays scalar per ray; only the hit-test is vectorized.
 
+use super::path::trace;
 use crate::backends::{RenderConfig, RenderOutput, pixel_seed};
-use crate::scene::{
-    Hit, MAX_T, MIN_T, Material, MaterialKind, Ray, Rng, Scene, refract, schlick, sky,
-};
+use crate::scene::{Hit, MAX_T, MIN_T, Ray, Rng, Scene};
 use glam::Vec3;
 use rayon::prelude::*;
 use std::simd::StdFloat;
@@ -114,72 +113,6 @@ fn hit_spheres(soa: &SpheresSoA, r: &Ray, t_min: f32, t_max: f32) -> Option<Hit>
     })
 }
 
-#[inline(always)]
-fn scatter(mat: &Material, r_in: &Ray, rec: &Hit, rng: &mut Rng) -> Option<(Vec3, Ray)> {
-    match mat.kind {
-        MaterialKind::Lambert => {
-            let target = rec.pos + rec.normal + rng.unit_vector();
-            let scattered = Ray {
-                orig: rec.pos,
-                dir: (target - rec.pos).normalize(),
-            };
-            Some((mat.albedo, scattered))
-        }
-        MaterialKind::Metal => {
-            let refl = r_in.dir - 2.0 * r_in.dir.dot(rec.normal) * rec.normal;
-            let dir = (refl + mat.roughness * rng.in_unit_sphere()).normalize();
-            if dir.dot(rec.normal) > 0.0 {
-                Some((mat.albedo, Ray { orig: rec.pos, dir }))
-            } else {
-                None
-            }
-        }
-        MaterialKind::Dielectric => {
-            let (outward_n, nint, cosine) = if r_in.dir.dot(rec.normal) > 0.0 {
-                (-rec.normal, mat.ri, mat.ri * r_in.dir.dot(rec.normal))
-            } else {
-                (rec.normal, 1.0 / mat.ri, -r_in.dir.dot(rec.normal))
-            };
-            let refl = r_in.dir - 2.0 * r_in.dir.dot(rec.normal) * rec.normal;
-            let refr = refract(r_in.dir, outward_n, nint);
-            let refl_prob = match refr {
-                Some(_) => schlick(cosine, mat.ri),
-                None => 1.0,
-            };
-            let dir = if rng.f32_01() < refl_prob {
-                refl.normalize()
-            } else {
-                refr.map_or_else(|| refl.normalize(), |r| r.normalize())
-            };
-            Some((Vec3::ONE, Ray { orig: rec.pos, dir }))
-        }
-    }
-}
-
-#[inline(always)]
-fn trace(
-    scene: &Scene,
-    soa: &SpheresSoA,
-    r: &Ray,
-    depth: u32,
-    max_depth: u32,
-    rays: &mut u64,
-    rng: &mut Rng,
-) -> Vec3 {
-    *rays += 1;
-    let Some(rec) = hit_spheres(soa, r, MIN_T, MAX_T) else {
-        return sky(r.dir);
-    };
-    let mat = &scene.materials[rec.id];
-    if depth < max_depth
-        && let Some((attenuation, scattered)) = scatter(mat, r, &rec, rng)
-    {
-        return mat.emissive
-            + attenuation * trace(scene, soa, &scattered, depth + 1, max_depth, rays, rng);
-    }
-    mat.emissive
-}
-
 pub fn render(cfg: &RenderConfig, camera: &crate::scene::Camera) -> RenderOutput {
     let soa = SpheresSoA::new(cfg.scene);
     let width = cfg.width as usize;
@@ -201,12 +134,11 @@ pub fn render(cfg: &RenderConfig, camera: &crate::scene::Camera) -> RenderOutput
                     let r = camera.ray(u, v, &mut rng);
                     col += trace(
                         cfg.scene,
-                        &soa,
-                        &r,
-                        0,
+                        r,
                         cfg.max_depth,
                         &mut row_rays,
                         &mut rng,
+                        |ray| hit_spheres(&soa, ray, MIN_T, MAX_T),
                     );
                 }
                 col /= cfg.spp as f32;
