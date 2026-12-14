@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 272" font-family="system-ui, sans-serif" font-size="18" fill="#173552">
+<rect width="840" height="272" rx="14" fill="#f6f9fc"/>
+<defs><marker id="m173552" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#173552"/></marker><marker id="m007769" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#007769"/></marker><marker id="mba4331" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#ba4331"/></marker><marker id="m6750aa" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#6750aa"/></marker></defs>
+<text x="28" y="49" fill="#173552">World space</text>
+<line x1="55" y1="90" x2="790" y2="90" stroke="#173552" stroke-width="2.5" marker-end="url(#m173552)"/>
+<circle cx="55" cy="90" r="5" fill="#173552"/>
+<circle cx="545" cy="90" r="5" fill="#6750aa"/>
+<text x="488" y="120" fill="#6750aa">hit at t = 7</text>
+<circle cx="405" cy="90" r="5" fill="#007769"/>
+<text x="310" y="120" fill="#007769">nearer hit at t = 5</text>
+<line x1="55" y1="90" x2="125" y2="90" stroke="#007769" stroke-width="2.5" marker-end="url(#m007769)"/>
+<text x="140" y="83" fill="#173552">d</text>
+<text x="28" y="165" fill="#173552">Object space after dividing by 2</text>
+<line x1="55" y1="206" x2="790" y2="206" stroke="#173552" stroke-width="2.5" marker-end="url(#m173552)"/>
+<circle cx="55" cy="206" r="5" fill="#173552"/>
+<circle cx="300" cy="206" r="5" fill="#6750aa"/>
+<text x="204" y="238" fill="#6750aa">same hit at t = 7</text>
+<line x1="55" y1="206" x2="90" y2="206" stroke="#007769" stroke-width="2.5" marker-end="url(#m007769)"/>
+<text x="102" y="198" fill="#173552">d / 2</text>
+<text x="438" y="238" fill="#ba4331">unit direction gives t = 3.5</text>
+</svg>

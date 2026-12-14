@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 248" font-family="system-ui, sans-serif" font-size="18" fill="#173552">
+<rect width="840" height="248" rx="14" fill="#f6f9fc"/>
+<defs><marker id="m173552" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#173552"/></marker><marker id="m007769" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#007769"/></marker><marker id="mba4331" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#ba4331"/></marker><marker id="m6750aa" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#6750aa"/></marker></defs>
+<circle cx="203" cy="134" r="86" fill="#dfeefa"/>
+<line x1="48" y1="134" x2="365" y2="134" stroke="#007769" stroke-width="2.5" marker-end="url(#m007769)"/>
+<circle cx="117" cy="134" r="5" fill="#6750aa"/>
+<circle cx="289" cy="134" r="5" fill="#6750aa"/>
+<circle cx="48" cy="134" r="5" fill="#173552"/>
+<text x="35" y="30" fill="#173552">Origin outside</text>
+<text x="88" y="166" fill="#173552">near</text>
+<text x="278" y="166" fill="#173552">far</text>
+<text x="39" y="117" fill="#173552">O</text>
+<circle cx="623" cy="134" r="86" fill="#dfeefa"/>
+<line x1="468" y1="134" x2="785" y2="134" stroke="#007769" stroke-width="2.5" marker-end="url(#m007769)"/>
+<circle cx="537" cy="134" r="5" fill="#6750aa"/>
+<circle cx="709" cy="134" r="5" fill="#6750aa"/>
+<circle cx="623" cy="134" r="5" fill="#173552"/>
+<text x="455" y="30" fill="#173552">Origin inside</text>
+<text x="508" y="166" fill="#173552">near</text>
+<text x="698" y="166" fill="#173552">far</text>
+<line x1="468" y1="134" x2="623" y2="134" stroke="#bbc8d4" stroke-width="2.5"/>
+<circle cx="623" cy="134" r="5" fill="#173552"/>
+<text x="610" y="117" fill="#173552">O</text>
+<text x="505" y="110" fill="#ba4331">t &lt; 0</text>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 292" font-family="system-ui, sans-serif" font-size="18" fill="#173552">
+<rect width="840" height="292" rx="14" fill="#f6f9fc"/>
+<defs><marker id="m173552" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#173552"/></marker><marker id="m007769" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#007769"/></marker><marker id="mba4331" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#ba4331"/></marker><marker id="m6750aa" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#6750aa"/></marker></defs>
+<text x="30" y="33" fill="#173552">Through the triangle</text>
+<polygon points="190,67 85,224 321,224" fill="#dfeefa" stroke="#6750aa" stroke-width="2"/>
+<line x1="85" y1="224" x2="321" y2="224" stroke="#6750aa" stroke-width="2.5" marker-end="url(#m6750aa)"/>
+<line x1="190" y1="67" x2="85" y2="224" stroke="#173552" stroke-width="2.5"/>
+<line x1="190" y1="67" x2="241" y2="254" stroke="#007769" stroke-width="2.5" marker-end="url(#m007769)"/>
+<text x="179" y="59" fill="#173552">O</text>
+<text x="74" y="248" fill="#173552">A</text>
+<text x="325" y="246" fill="#173552">B</text>
+<circle cx="190" cy="67" r="5" fill="#173552"/>
+<text x="112" y="280" fill="#173552">Side view</text>
+<text x="450" y="33" fill="#173552">Outside the edge</text>
+<polygon points="610,67 505,224 741,224" fill="#dfeefa" stroke="#6750aa" stroke-width="2"/>
+<line x1="505" y1="224" x2="741" y2="224" stroke="#6750aa" stroke-width="2.5" marker-end="url(#m6750aa)"/>
+<line x1="610" y1="67" x2="505" y2="224" stroke="#173552" stroke-width="2.5"/>
+<line x1="610" y1="67" x2="459" y2="254" stroke="#ba4331" stroke-width="2.5" marker-end="url(#mba4331)"/>
+<text x="599" y="59" fill="#173552">O</text>
+<text x="494" y="248" fill="#173552">A</text>
+<text x="745" y="246" fill="#173552">B</text>
+<circle cx="610" cy="67" r="5" fill="#173552"/>
+<text x="532" y="280" fill="#173552">Side view</text>
+</svg>

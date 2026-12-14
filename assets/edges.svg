@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 292" font-family="system-ui, sans-serif" font-size="18" fill="#173552">
+<rect width="840" height="292" rx="14" fill="#f6f9fc"/>
+<defs><marker id="m173552" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#173552"/></marker><marker id="m007769" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#007769"/></marker><marker id="mba4331" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#ba4331"/></marker><marker id="m6750aa" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#6750aa"/></marker></defs>
+<text x="32" y="34" fill="#173552">Inside   +  +  +</text>
+<polygon points="67,206 341,206 190,64" fill="#dfeefa" stroke="#6750aa" stroke-width="2"/>
+<line x1="67" y1="206" x2="341" y2="206" stroke="#6750aa" stroke-width="2.5" marker-end="url(#m6750aa)"/>
+<line x1="67" y1="206" x2="193" y2="154" stroke="#007769" stroke-width="2.5" marker-end="url(#m007769)"/>
+<text x="43" y="226" fill="#173552">A</text>
+<line x1="341" y1="206" x2="190" y2="64" stroke="#6750aa" stroke-width="2.5" marker-end="url(#m6750aa)"/>
+<line x1="341" y1="206" x2="193" y2="154" stroke="#007769" stroke-width="2.5" marker-end="url(#m007769)"/>
+<text x="317" y="226" fill="#173552">B</text>
+<line x1="190" y1="64" x2="67" y2="206" stroke="#6750aa" stroke-width="2.5" marker-end="url(#m6750aa)"/>
+<line x1="190" y1="64" x2="193" y2="154" stroke="#007769" stroke-width="2.5" marker-end="url(#m007769)"/>
+<text x="166" y="64" fill="#173552">C</text>
+<circle cx="193" cy="154" r="5" fill="#173552"/>
+<text x="201" y="172" fill="#173552">P</text>
+<text x="452" y="34" fill="#173552">Outside   −  +  +</text>
+<polygon points="487,206 761,206 610,64" fill="#dfeefa" stroke="#6750aa" stroke-width="2"/>
+<line x1="487" y1="206" x2="761" y2="206" stroke="#6750aa" stroke-width="2.5" marker-end="url(#m6750aa)"/>
+<line x1="487" y1="206" x2="613" y2="257" stroke="#ba4331" stroke-width="2.5" marker-end="url(#mba4331)"/>
+<text x="463" y="226" fill="#173552">A</text>
+<line x1="761" y1="206" x2="610" y2="64" stroke="#6750aa" stroke-width="2.5" marker-end="url(#m6750aa)"/>
+<line x1="761" y1="206" x2="613" y2="257" stroke="#007769" stroke-width="2.5" marker-end="url(#m007769)"/>
+<text x="737" y="226" fill="#173552">B</text>
+<line x1="610" y1="64" x2="487" y2="206" stroke="#6750aa" stroke-width="2.5" marker-end="url(#m6750aa)"/>
+<line x1="610" y1="64" x2="613" y2="257" stroke="#007769" stroke-width="2.5" marker-end="url(#m007769)"/>
+<text x="586" y="64" fill="#173552">C</text>
+<circle cx="613" cy="257" r="5" fill="#173552"/>
+<text x="621" y="275" fill="#173552">P</text>
+</svg>

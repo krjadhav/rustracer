@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 258" font-family="system-ui, sans-serif" font-size="18" fill="#173552">
+<rect width="840" height="258" rx="14" fill="#f6f9fc"/>
+<defs><marker id="m173552" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#173552"/></marker><marker id="m007769" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#007769"/></marker><marker id="mba4331" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#ba4331"/></marker><marker id="m6750aa" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#6750aa"/></marker></defs>
+<text x="36" y="34" fill="#173552">Opposite sides</text>
+<line x1="40" y1="152" x2="372" y2="152" stroke="#6750aa" stroke-width="2.5"/>
+<text x="302" y="178" fill="#6750aa">plane</text>
+<line x1="206" y1="152" x2="206" y2="60" stroke="#173552" stroke-width="2.5" marker-end="url(#m173552)"/>
+<text x="216" y="72" fill="#173552">n</text>
+<circle cx="76" cy="80" r="5" fill="#007769"/>
+<line x1="76" y1="80" x2="336" y2="224" stroke="#007769" stroke-width="2.5" marker-end="url(#m007769)"/>
+<text x="45" y="78" fill="#007769">P₀</text>
+<text x="344" y="224" fill="#007769">P₁</text>
+<circle cx="206" cy="152" r="5" fill="#173552"/>
+<text x="175" y="180" fill="#173552">P</text>
+<text x="456" y="34" fill="#173552">Same side</text>
+<line x1="460" y1="152" x2="792" y2="152" stroke="#6750aa" stroke-width="2.5"/>
+<text x="722" y="178" fill="#6750aa">plane</text>
+<line x1="626" y1="152" x2="626" y2="60" stroke="#173552" stroke-width="2.5" marker-end="url(#m173552)"/>
+<text x="636" y="72" fill="#173552">n</text>
+<circle cx="496" cy="80" r="5" fill="#ba4331"/>
+<line x1="496" y1="80" x2="756" y2="122" stroke="#ba4331" stroke-width="2.5" marker-end="url(#mba4331)"/>
+<text x="465" y="78" fill="#ba4331">P₀</text>
+<text x="764" y="122" fill="#ba4331">P₁</text>
+</svg>
