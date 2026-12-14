@@ -138,7 +138,10 @@ pub fn render(cfg: &RenderConfig, camera: &crate::scene::Camera) -> RenderOutput
                         cfg.max_depth,
                         &mut row_rays,
                         &mut rng,
-                        |ray| hit_spheres(&soa, ray, MIN_T, MAX_T),
+                        |ray| match &cfg.scene.mesh {
+                            Some(mesh) => mesh.hit(ray),
+                            None => hit_spheres(&soa, ray, MIN_T, MAX_T),
+                        },
                     );
                 }
                 col /= cfg.spp as f32;

@@ -56,6 +56,37 @@ fn scene_bytes(scene: &Scene) -> (Vec<u8>, Vec<u8>) {
     (spheres, materials)
 }
 
+// Match the 16-byte-aligned vec3 fields of Node and Triangle in WGSL.
+fn mesh_bytes(scene: &Scene) -> (Vec<u8>, Vec<u8>) {
+    fn pack(dst: &mut Vec<u8>, v: glam::Vec3, id: usize) {
+        for f in v.to_array() {
+            dst.extend_from_slice(&f.to_le_bytes());
+        }
+        dst.extend_from_slice(&(id as u32).to_le_bytes());
+    }
+    let Some(mesh) = &scene.mesh else {
+        // Runtime arrays require at least one element even when unused.
+        return (vec![0; 48], vec![0; 96]);
+    };
+    let mut nodes = Vec::with_capacity(48 * mesh.nodes.len());
+    for node in &mesh.nodes {
+        pack(&mut nodes, node.min, node.skip);
+        pack(&mut nodes, node.max, node.first);
+        nodes.extend_from_slice(&(node.count as u32).to_le_bytes());
+        nodes.extend_from_slice(&[0; 12]);
+    }
+    let mut triangles = Vec::with_capacity(96 * mesh.triangles.len());
+    for t in &mesh.triangles {
+        pack(&mut triangles, t.a, t.material);
+        pack(&mut triangles, t.ab, 0);
+        pack(&mut triangles, t.ac, 0);
+        for n in t.normals {
+            pack(&mut triangles, n, 0);
+        }
+    }
+    (nodes, triangles)
+}
+
 fn params_bytes(cfg: &RenderConfig, camera: &crate::scene::Camera) -> Vec<u8> {
     let packed = camera.pack();
     let mut out = Vec::with_capacity(6 * 16 + 32);
@@ -68,7 +99,7 @@ fn params_bytes(cfg: &RenderConfig, camera: &crate::scene::Camera) -> Vec<u8> {
         cfg.spp,
         cfg.max_depth,
         cfg.scene.spheres.len() as u32,
-        0,
+        cfg.scene.mesh.as_ref().map_or(0, |m| m.nodes.len() as u32),
         0,
         0,
     ] {
@@ -111,7 +142,20 @@ async fn render_async(
         cache: None,
     });
 
-    let (sphere_data, material_data) = scene_bytes(cfg.scene);
+    let (mut sphere_data, material_data) = scene_bytes(cfg.scene);
+    if sphere_data.is_empty() {
+        sphere_data.resize(16, 0);
+    }
+    let (nodes, triangles) = mesh_bytes(cfg.scene);
+    let storage = |name, data: &[u8]| {
+        device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some(name),
+            contents: data,
+            usage: wgpu::BufferUsages::STORAGE,
+        })
+    };
+    let nodes_buf = storage("BVH nodes", &nodes);
+    let triangles_buf = storage("triangles", &triangles);
     let spheres_buf = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
         label: Some("spheres"),
         contents: &sphere_data,
@@ -178,6 +222,14 @@ async fn render_async(
             wgpu::BindGroupEntry {
                 binding: 4,
                 resource: counter_buf.as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 5,
+                resource: nodes_buf.as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 6,
+                resource: triangles_buf.as_entire_binding(),
             },
         ],
     });

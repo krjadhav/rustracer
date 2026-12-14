@@ -17,6 +17,7 @@ enum Backend {
 enum SceneKind {
     #[default]
     Reference,
+    Helmet,
     #[cfg(feature = "spectral")]
     Prism,
 }
@@ -25,6 +26,7 @@ impl SceneKind {
     fn build(self) -> Scene {
         match self {
             SceneKind::Reference => Scene::reference(),
+            SceneKind::Helmet => Scene::helmet(),
             #[cfg(feature = "spectral")]
             SceneKind::Prism => Scene::prism(),
         }
@@ -91,7 +93,13 @@ fn dispatch(args: &Args, cfg: &RenderConfig, camera: &Camera) -> Result<RenderOu
     }
 }
 
-fn save_png(pixels: &[[f32; 3]], width: u32, height: u32, path: &str) -> image::ImageResult<()> {
+fn save_png(
+    pixels: &[[f32; 3]],
+    width: u32,
+    height: u32,
+    exposure: f32,
+    path: &str,
+) -> image::ImageResult<()> {
     let mut img = image::RgbImage::new(width, height);
     for (i, p) in pixels.iter().enumerate() {
         let x = (i as u32) % width;
@@ -99,7 +107,7 @@ fn save_png(pixels: &[[f32; 3]], width: u32, height: u32, path: &str) -> image::
         let y = height - 1 - (i as u32) / width;
         let gamma = 1.0 / 2.2;
         let to_u8 = |c: f32| -> u8 {
-            let c = c.max(0.0).powf(gamma);
+            let c = (c * exposure).max(0.0).powf(gamma);
             (c.clamp(0.0, 1.0) * 255.0 + 0.5) as u8
         };
         img.put_pixel(x, y, image::Rgb([to_u8(p[0]), to_u8(p[1]), to_u8(p[2])]));
@@ -110,7 +118,11 @@ fn save_png(pixels: &[[f32; 3]], width: u32, height: u32, path: &str) -> image::
 fn main() -> ExitCode {
     let args = Args::parse();
     let scene = args.scene.build();
-    let camera = Camera::reference(args.width as f32 / args.height as f32);
+    let aspect = args.width as f32 / args.height as f32;
+    let camera = match args.scene {
+        SceneKind::Helmet => Camera::helmet(aspect),
+        _ => Camera::reference(aspect),
+    };
     let cfg = RenderConfig {
         scene: &scene,
         width: args.width,
@@ -131,7 +143,13 @@ fn main() -> ExitCode {
         }
     };
 
-    if let Err(e) = save_png(&out.pixels, args.width, args.height, &args.output) {
+    // The helmet is lit by the sky alone. Compensate for the dim environment.
+    let exposure = if matches!(args.scene, SceneKind::Helmet) {
+        3.0
+    } else {
+        1.0
+    };
+    if let Err(e) = save_png(&out.pixels, args.width, args.height, exposure, &args.output) {
         eprintln!("error writing {}: {e}", args.output);
         return ExitCode::FAILURE;
     }

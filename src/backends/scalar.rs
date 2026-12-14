@@ -3,7 +3,7 @@
 
 use super::path::trace;
 use crate::backends::{RenderConfig, RenderOutput, pixel_seed};
-use crate::scene::{MAX_T, MIN_T, Rng, hit_spheres};
+use crate::scene::Rng;
 use glam::Vec3;
 
 pub fn render(cfg: &RenderConfig, camera: &crate::scene::Camera) -> RenderOutput {
@@ -21,7 +21,7 @@ pub fn render(cfg: &RenderConfig, camera: &crate::scene::Camera) -> RenderOutput
                 let v = (y as f32 + rng.f32_01()) * inv_h;
                 let r = camera.ray(u, v, &mut rng);
                 col += trace(cfg.scene, r, cfg.max_depth, &mut rays, &mut rng, |ray| {
-                    hit_spheres(ray, &cfg.scene.spheres, MIN_T, MAX_T)
+                    cfg.scene.hit(ray)
                 });
             }
             col /= cfg.spp as f32;

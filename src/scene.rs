@@ -1,4 +1,4 @@
-//! Scene definition: 9-sphere reference scene, materials, camera, RNG.
+//! Sphere and mesh scenes, materials, camera and RNG.
 //! Shared by all backends so renders are comparable.
 
 use glam::Vec3;
@@ -29,11 +29,20 @@ pub struct Sphere {
 }
 
 pub struct Scene {
+    /// Mesh scenes use triangle material indices instead of sphere indices.
+    pub mesh: Option<crate::mesh::Mesh>,
     pub spheres: Vec<Sphere>,
     pub materials: Vec<Material>,
 }
 
 impl Scene {
+    pub fn hit(&self, ray: &Ray) -> Option<Hit> {
+        match &self.mesh {
+            Some(mesh) => mesh.hit(ray),
+            None => hit_spheres(ray, &self.spheres, MIN_T, MAX_T),
+        }
+    }
+
     /// The 9-sphere reference scene: ground sphere plus a mix of
     /// lambertian, metal, dielectric and one emissive sphere.
     pub fn reference() -> Self {
@@ -140,7 +149,11 @@ impl Scene {
                 ri: 0.0,
             },
         ];
-        Scene { spheres, materials }
+        Scene {
+            spheres,
+            materials,
+            mesh: None,
+        }
     }
 
     /// Prism scene for the spectral variant: a dielectric sphere with
@@ -206,7 +219,11 @@ impl Scene {
                 ri: 0.0,
             },
         ];
-        Scene { spheres, materials }
+        Scene {
+            spheres,
+            materials,
+            mesh: None,
+        }
     }
 }
 

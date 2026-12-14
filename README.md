@@ -1,3 +1,5 @@
+# Rustracter - A Rust path tracer for CPUs and GPUs
+
 When I asked engineers for advice at the gaming company I work at on how to learn more about graphics, they suggested I start by understanding how ray tracing works. So I thought it might be worth decomposing a ray tracer and building it iteratively.
 
 ### Profiling the First Render
@@ -171,11 +173,24 @@ That's all the code we need to remember the closest sphere so far. We also get a
 ### Intersecting Triangles
 Adding triangle intersection is the cornerstone for a lot of interesting functionality (like loading full meshes), and it's actually a very simple thing to do.
 
-<img src="assets/helmet.png" width="480" alt="A pale blue clay illustration of a helmet with a curved visor and inset cheek panels">
+What would it take to render this helmet?
 
-*What would it take to render this helmet? This is a generated illustration. The current renderer only intersects spheres. The triangle and bounding box examples below are sketches of how we could extend it.*
+| Concept illustration | Rendered by rustracer |
+|---|---|
+| ![Pale blue helmet concept](assets/helmet.png) | ![The procedural triangle mesh rendered on the GPU](assets/helmet-render.png) |
 
-There are several possible algorithms for intersecting triangles, with varying degrees of complexity and performance, such as the [Möller–Trumbore intersection algorithm](https://en.wikipedia.org/wiki/M%C3%B6ller%E2%80%93Trumbore_intersection_algorithm). My goal here is to get a working implementation quickly and easily, so I will explain the algorithm that I find most intuitive.
+```sh
+cargo run --release -- --scene helmet --backend gpu \
+    --width 900 --height 900 --spp 256 --output helmet.png
+```
+
+On my M3 Max the GPU traced 309,187,329 rays in 3.96 seconds for the image on the right. That includes GPU setup and readback. Building the mesh and its bounding boxes happens before the timer starts.
+
+The [helmet](src/helmet.rs) is built entirely in Rust. Neither image is an input to the renderer. I started with an ellipsoid, divided the front into panels and pulled their edges back towards the shell to leave a seam. For the round fittings I took a cross section through the center and turned it around an axis. Each pair of neighboring rings gives us a strip of quads, and each quad gives us two triangles.
+
+You can also use `--backend scalar` or `--backend simd`. Both CPU backends use the same [triangle intersection code](src/mesh.rs). The SIMD backend still splits the image into rows with Rayon. Its eight-lane intersection routine is specific to spheres.
+
+There are several possible algorithms for intersecting triangles, with varying degrees of complexity and performance, such as the [Möller–Trumbore intersection algorithm](https://en.wikipedia.org/wiki/M%C3%B6ller%E2%80%93Trumbore_intersection_algorithm). That's the one the helmet uses. To see where the intersection point comes from, I'll start with the algorithm I find most intuitive.
 
 So the idea is to do intersection in two parts. First, we find whether our ray segment intersects the triangle plane, and if it does, then we see if the intersection point lies inside the triangle.
 
@@ -243,12 +258,12 @@ for tri in triangles {
 }
 ```
 
-At this point we need a way to load complex scenes. While there are many model formats that can serve that purpose, glTF 2.0 would let us keep the mesh data separate from the nodes that position it in the scene. Take the two circular fittings on either side of the helmet. If they use the same mesh, we can keep a single copy of the triangles and give each fitting its own transform.
+What if we wanted to load a model instead of building it in code? While there are many model formats that can serve that purpose, glTF 2.0 would let us keep the mesh data separate from the nodes that position it in the scene. Take the two circular fittings on either side of the helmet. If they use the same mesh, we can keep a single copy of the triangles and give each fitting its own transform.
 
-The [scene structure in rustracer](src/scene.rs) is simpler. We have a vector of spheres and a vector of materials. The index of the sphere we hit tells us which material to use. If we were to add meshes, we'd need to remember which instance we hit as well as which triangle.
+The [scene structure in rustracer](src/scene.rs) is simpler. In the reference scene, the index of the sphere we hit tells us which material to use. In the helmet scene, each triangle stores a material index and three vertex normals. We use the barycentric coordinates of the hit to interpolate those normals, so the dome looks smooth even though every triangle is flat.
 
 ### Initial Profiling
-The first obvious problem is that we are not using any kind of acceleration structure. Even a ray that misses everything has to test every sphere. At 130,189,985 rays per frame and nine spheres per ray, that's 1,171,709,865 trips through the scalar intersection loop.
+Back in the nine-sphere scene, the first obvious problem is that we are not using any kind of acceleration structure. Even a ray that misses everything has to test every sphere. At 130,189,985 rays per frame and nine spheres per ray, that's 1,171,709,865 trips through the scalar intersection loop.
 
 Taking a first look at the profiler, I wanted to see what the threads were doing in the [SIMD renderer](src/backends/simd.rs). I used a larger image for this capture so the workers would have enough to do for the full two seconds.
 
@@ -268,9 +283,9 @@ Also, if we were testing every triangle for every pixel of the image, even if th
 
 One of the simplest acceleration structures I can think of is a binary tree of AABBs. Once we have AABBs for simple culling, sticking them in a tree should be pretty easy.
 
-A few things are worth mentioning. First, we could just sort triangles by their centroid along a given axis, and send half of them to each branch of the node. There are smarter sorting strategies using the surface area heuristic, but I wanted to have the simplest system working first.
+A few things are worth mentioning. In the [helmet BVH](src/mesh.rs), we pick the longest axis of the box, split the triangles at the median of their centroids along that axis, and send half of them to each branch of the node. We stop when we have six or fewer triangles. There are smarter sorting strategies using the surface area heuristic, but I wanted to have the simplest system working first.
 
-Imagine a ray that hits the visor. We first test the box around the whole helmet. Of the two boxes below it, we visit the one we enter first. If we hit the visor at `t = 3` and the other box starts at `t = 5`, we're done. We can skip that entire branch, no matter how many triangles are in it.
+Imagine a ray that hits the visor. We first test the box around the whole helmet. We visit the children in the order they're stored. Each node tells us where the next branch starts, so a miss lets us skip all its children in one step. If we hit the visor at `t = 3` and the other box starts at `t = 5`, we're done. We can skip that entire branch, no matter how many triangles are in it.
 
 For the nine spheres we have right now, we can try something simpler. We can keep the loop and do several of the tests at once.
 
@@ -435,7 +450,7 @@ Some(enter)
 ### The SIMD Triangle
 There are four things we can trivially vectorize in that code. Computing the differences between the vertices and the ray origin, the cross products, the dot products, and the comparisons against zero.
 
-We can do a little better by pre-packing the vertices and edges in the constructor. For the triangle above, we'd put one edge in each of three lanes. For the spheres we already have, we put one sphere in each of eight lanes. Here's how we [pack the data](src/backends/simd.rs) before starting the actual render.
+We can do a little better by pre-packing the vertices and edges in the constructor. For the triangle above, we could put one edge in each of three lanes. That would be a separate experiment. For the spheres we already have, we put one sphere in each of eight lanes. Here's how we [pack the data](src/backends/simd.rs) before starting the actual render.
 
 ```rust
 for (i, s) in scene.spheres.iter().enumerate() {

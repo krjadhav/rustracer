@@ -3,9 +3,7 @@
 //! Cauchy equation, which is what produces the rainbow fringes.
 
 use crate::backends::{RenderConfig, RenderOutput, pixel_seed};
-use crate::scene::{
-    Hit, MAX_T, MIN_T, Material, MaterialKind, Ray, Rng, Scene, hit_spheres, refract, schlick, sky,
-};
+use crate::scene::{Hit, Material, MaterialKind, Ray, Rng, Scene, refract, schlick, sky};
 use glam::Vec3;
 
 pub const LAMBDA_MIN: f32 = 380.0;
@@ -132,7 +130,7 @@ fn trace(
     rng: &mut Rng,
 ) -> f32 {
     *rays += 1;
-    let Some(rec) = hit_spheres(r, &scene.spheres, MIN_T, MAX_T) else {
+    let Some(rec) = scene.hit(r) else {
         return rgb_at(sky(r.dir), lambda);
     };
     let mat = &scene.materials[rec.id];

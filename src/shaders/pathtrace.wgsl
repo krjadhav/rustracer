@@ -23,7 +23,7 @@ struct Params {
     u_axis: vec4f,
     v_axis: vec4f,
     dims: vec4u,        // width, height, spp, max_depth
-    counts: vec4u,      // sphere_count, unused x3
+    counts: vec4u,      // sphere_count, node_count, unused x2
 }
 
 struct RayCounter {
@@ -108,7 +108,69 @@ fn camera_ray(s: f32, t: f32, state: ptr<function, u32>) -> Ray {
     return ray;
 }
 
+// Depth-first nodes and triangles use the same layout as mesh_bytes in gpu.rs.
+struct Node {
+    low: vec3f, skip: u32,
+    high: vec3f, first: u32,
+    count: u32, // padded to a 48 byte stride
+}
+
+struct Triangle {
+    a: vec3f, material: u32,
+    ab: vec3f,
+    ac: vec3f,
+    na: vec3f,
+    nb: vec3f,
+    nc: vec3f,
+}
+
+@group(0) @binding(5) var<storage, read> nodes: array<Node>;
+@group(0) @binding(6) var<storage, read> triangles: array<Triangle>;
+
+fn hit_mesh(ray: Ray, rec: ptr<function, Hit>) -> bool {
+    var closest = MAX_T;
+    var i = 0u;
+    let parallel = ray.dir == vec3f(0.0);
+    let inv = 1.0 / select(ray.dir, vec3f(1.0), parallel);
+    while (i < params.counts.y) {
+        let node = nodes[i];
+        let t0 = (node.low - ray.orig) * inv;
+        let t1 = (node.high - ray.orig) * inv;
+        let lo = select(min(t0, t1), vec3f(MIN_T), parallel);
+        let hi = select(max(t0, t1), vec3f(closest), parallel);
+        let outside = (ray.orig < node.low) | (ray.orig > node.high);
+        let enter = max(MIN_T, max(lo.x, max(lo.y, lo.z)));
+        let leave = min(closest, min(hi.x, min(hi.y, hi.z)));
+        if (any(parallel & outside) || leave < enter) {
+            i = node.skip;
+            continue;
+        }
+        i++;
+        for (var j = node.first; j < node.first + node.count; j++) {
+            let tri = triangles[j];
+            let p = cross(ray.dir, tri.ac);
+            let det = dot(tri.ab, p);
+            if (abs(det) < 1e-10) { continue; }
+            let delta = ray.orig - tri.a;
+            let u = dot(delta, p) / det;
+            if (u < 0.0 || u > 1.0) { continue; }
+            let q = cross(delta, tri.ab);
+            let v = dot(ray.dir, q) / det;
+            if (v < 0.0 || u + v > 1.0) { continue; }
+            let t = dot(tri.ac, q) / det;
+            if (t < MIN_T || t >= closest) { continue; }
+            closest = t;
+            let n = normalize(tri.na * (1.0 - u - v) + tri.nb * u + tri.nc * v);
+            rec.normal = select(n, -n, dot(n, ray.dir) > 0.0);
+            rec.pos = ray.orig + t * ray.dir;
+            rec.id = tri.material;
+        }
+    }
+    return closest < MAX_T;
+}
+
 fn hit_world(ray: Ray, rec: ptr<function, Hit>) -> bool {
+    if (params.counts.y > 0u) { return hit_mesh(ray, rec); }
     var best_t = MAX_T;
     var best_id = 0u;
     var found = false;
