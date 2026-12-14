@@ -1,4 +1,5 @@
 /target
+.local/README.md
 .local/
 **/*.rs.bk
 .DS_Store
